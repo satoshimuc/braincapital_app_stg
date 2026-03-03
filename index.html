@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UNLOCK — Brain Capital セルフ診断キット</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+JP:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="js/supabase-config.js"></script>
+</head>
+<body>
+
+  <!-- ========== SCREEN 0a: LANGUAGE SELECT ========== -->
+  <div id="screen-lang" class="screen active">
+    <div class="select-container">
+      <div class="select-logo">
+        <img src="assets/logo.png" alt="UNLOCK" class="logo-image" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+        <span class="logo-text" style="display:none;">UNLOCK</span>
+      </div>
+      <h1 class="select-title" id="lang-title">言語を選択 / Select Language</h1>
+      <p class="select-subtitle" id="lang-subtitle">あなたの脳の資産（Brain Capital）を測定し、<br>脳タイプを診断します。約5分で完了。</p>
+      <div class="select-options">
+        <button type="button" id="btn-lang-ja" class="select-card">
+          <span class="select-card-icon">🇯🇵</span>
+          <span class="select-card-label">日本語</span>
+        </button>
+        <button type="button" id="btn-lang-en" class="select-card">
+          <span class="select-card-icon">🇬🇧</span>
+          <span class="select-card-label">English</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== SCREEN 0b: MODE SELECT ========== -->
+  <div id="screen-mode" class="screen">
+    <div class="select-container">
+      <div class="select-logo">
+        <span class="header-logo">UNLOCK</span>
+      </div>
+      <h1 class="select-title" id="mode-title">診断モードを選んでください</h1>
+      <div class="mode-options">
+        <button type="button" id="btn-mode-type" class="mode-card">
+          <div class="mode-card-header">
+            <span class="mode-card-name" id="mode-type-name">脳タイプ検定</span>
+            <span class="mode-card-badge" id="mode-type-time">~15 min</span>
+          </div>
+          <p class="mode-card-desc" id="mode-type-desc">48問であなたのBrain Typeを判定</p>
+          <div class="mode-card-detail">48 items</div>
+        </button>
+        <button type="button" id="btn-mode-capital" class="mode-card">
+          <div class="mode-card-header">
+            <span class="mode-card-name" id="mode-capital-name">脳資本測定</span>
+            <span class="mode-card-badge" id="mode-capital-time">~10 min</span>
+          </div>
+          <p class="mode-card-desc" id="mode-capital-desc">30問でBrain Health + Brain Skillsを測定</p>
+          <div class="mode-card-detail">30 items</div>
+        </button>
+        <button type="button" id="btn-mode-both" class="mode-card mode-card-recommended">
+          <div class="mode-card-recommend-badge" id="mode-both-badge">RECOMMENDED</div>
+          <div class="mode-card-header">
+            <span class="mode-card-name" id="mode-both-name">両方まとめて</span>
+            <span class="mode-card-badge" id="mode-both-time">~25 min</span>
+          </div>
+          <p class="mode-card-desc" id="mode-both-desc">78問のフル診断</p>
+          <div class="mode-card-detail">78 items</div>
+        </button>
+      <button type="button" id="btn-history" class="btn-history" style="display:none;">過去の結果を見る</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== SCREEN: HISTORY ========== -->
+  <div id="screen-history" class="screen">
+    <div class="history-container">
+      <header class="history-header">
+        <div class="header-left">
+          <span class="header-logo">UNLOCK</span>
+        </div>
+        <div class="header-right">
+          <button type="button" id="btn-history-back" class="btn-text">戻る</button>
+        </div>
+      </header>
+      <h1 class="history-title" id="history-title">過去の診断結果</h1>
+      <div id="history-list" class="history-list">
+        <!-- Cards rendered by JS -->
+      </div>
+      <p id="history-empty" class="history-empty" style="display:none;">過去の診断結果はありません。</p>
+      <p id="history-login-required" class="history-empty" style="display:none;">過去の結果を見るにはLINEログインが必要です。</p>
+    </div>
+  </div>
+
+  <!-- ========== SCREEN 1: LANDING ========== -->
+  <div id="screen-landing" class="screen">
+    <div class="landing-container">
+      <header class="landing-header">
+        <div class="logo-mark">
+          <img src="assets/logo.png" alt="UNLOCK" class="logo-image" onerror="this.style.display='none'; document.getElementById('logo-fallback').style.display='block';">
+          <div id="logo-fallback" class="logo-fallback" style="display:none;">
+            <span class="logo-text">UNLOCK</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="landing-hero">
+        <h1 class="hero-title" id="hero-title">Brain Capital<br>セルフ診断キット</h1>
+        <p class="hero-subtitle" id="hero-subtitle"></p>
+      </div>
+
+      <div class="landing-body">
+        <p class="lead-text" id="lead-text"></p>
+        <p class="body-text" id="body-text"></p>
+
+        <div class="info-grid">
+          <div class="info-card">
+            <span class="info-number" id="info-items">78</span>
+            <span class="info-label" id="info-items-label">診断項目</span>
+          </div>
+          <div class="info-card">
+            <span class="info-number" id="info-minutes">25</span>
+            <span class="info-label" id="info-minutes-unit">分</span>
+            <span class="info-sublabel" id="info-time-label">所要時間</span>
+          </div>
+          <div class="info-card">
+            <span class="info-number">5</span>
+            <span class="info-label" id="info-scale-label">段階</span>
+            <span class="info-sublabel" id="info-scale-sublabel">評価スケール</span>
+          </div>
+        </div>
+
+        <div class="scoring-guide">
+          <h3 class="guide-title" id="guide-title">評価基準</h3>
+          <div class="guide-items">
+            <div class="guide-item"><span class="guide-score">1</span><span class="guide-desc" id="guide-1">まったく当てはまらない</span></div>
+            <div class="guide-item"><span class="guide-score">2</span><span class="guide-desc" id="guide-2">あまり当てはまらない</span></div>
+            <div class="guide-item"><span class="guide-score">3</span><span class="guide-desc" id="guide-3">どちらとも言えない</span></div>
+            <div class="guide-item"><span class="guide-score">4</span><span class="guide-desc" id="guide-4">やや当てはまる</span></div>
+            <div class="guide-item"><span class="guide-score">5</span><span class="guide-desc" id="guide-5">非常に当てはまる</span></div>
+          </div>
+        </div>
+
+        <p class="note-text" id="note-text">
+          正直に、直感で答えること。「こうありたい」ではなく「今の自分」を評価する。
+        </p>
+      </div>
+
+      <div class="landing-footer">
+        <button type="button" id="btn-start" class="btn-primary">診断を開始する</button>
+        <p class="credit-text">&copy; 2025 UNLOCK. All Rights Reserved.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== SCREEN 2: ASSESSMENT ========== -->
+  <div id="screen-assessment" class="screen">
+    <div class="assessment-container">
+      <header class="assessment-header">
+        <div class="header-left">
+          <span class="header-logo">UNLOCK</span>
+        </div>
+        <div class="header-center">
+          <div class="progress-bar-container">
+            <div id="progress-bar" class="progress-bar" style="width: 0%"></div>
+          </div>
+          <span id="progress-text" class="progress-text">0 / 78</span>
+        </div>
+        <div class="header-right">
+          <span id="part-indicator" class="part-indicator">Part 1</span>
+        </div>
+      </header>
+
+      <div class="assessment-body">
+        <div id="category-header" class="category-header">
+          <div class="category-meta">
+            <span id="category-part-label" class="category-part-label">Part 1: Brain Health</span>
+            <span id="category-id" class="category-id">カテゴリA</span>
+          </div>
+          <h2 id="category-title" class="category-title">睡眠と回復</h2>
+          <p id="category-description" class="category-description"></p>
+        </div>
+
+        <div id="questions-container" class="questions-container">
+          <!-- Questions will be rendered here -->
+        </div>
+      </div>
+
+      <footer class="assessment-footer">
+        <button type="button" id="btn-prev" class="btn-secondary" disabled>戻る</button>
+        <button type="button" id="btn-next" class="btn-primary" disabled>次へ</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ========== SCREEN 3: RESULTS ========== -->
+  <div id="screen-results" class="screen">
+    <div class="results-container">
+      <header class="results-header">
+        <div class="header-left">
+          <span class="header-logo">UNLOCK</span>
+        </div>
+        <div class="header-right">
+          <button type="button" id="btn-back-history" class="btn-text" style="display:none;">履歴に戻る</button>
+          <button type="button" id="btn-retry" class="btn-text">もう一度診断する</button>
+        </div>
+      </header>
+
+      <div class="results-body">
+        <!-- ===== GROUP 1: Score Overview ===== -->
+        <div class="results-group" data-mode="capital">
+          <div class="results-group-header">
+            <span class="results-group-number">01</span>
+            <span class="results-group-label" id="group-label-score">スコア概要</span>
+          </div>
+        </div>
+
+        <!-- Total Score Section -->
+        <section class="results-hero" data-mode="capital">
+          <p class="results-date" id="results-date"></p>
+          <h1 class="results-main-title" id="results-main-title">Brain Capital 総合診断結果</h1>
+
+          <div class="score-ring-container">
+            <svg id="score-ring" class="score-ring" viewBox="0 0 200 200">
+              <circle cx="100" cy="100" r="88" fill="none" stroke="#E5E5E5" stroke-width="6"/>
+              <circle id="score-ring-progress" cx="100" cy="100" r="88" fill="none" stroke="#222" stroke-width="6" stroke-linecap="round" stroke-dasharray="553" stroke-dashoffset="553" transform="rotate(-90 100 100)"/>
+              <text x="100" y="85" text-anchor="middle" class="score-ring-number" id="score-ring-number">0</text>
+              <text x="100" y="108" text-anchor="middle" class="score-ring-label">/ 150</text>
+              <text x="100" y="135" text-anchor="middle" class="score-ring-level" id="score-ring-level">—</text>
+            </svg>
+          </div>
+
+          <div class="score-dual">
+            <div class="score-dual-item">
+              <div class="score-dual-bar-container">
+                <div id="health-bar" class="score-dual-bar health-bar" style="width: 0%"></div>
+              </div>
+              <div class="score-dual-info">
+                <span class="score-dual-label">Brain Health</span>
+                <span class="score-dual-value" id="health-score">0 / 75</span>
+              </div>
+            </div>
+            <div class="score-dual-item">
+              <div class="score-dual-bar-container">
+                <div id="skills-bar" class="score-dual-bar skills-bar" style="width: 0%"></div>
+              </div>
+              <div class="score-dual-info">
+                <span class="score-dual-label">Brain Skills</span>
+                <span class="score-dual-value" id="skills-score">0 / 75</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Type Classification -->
+        <section class="results-section" data-mode="capital">
+          <h2 class="section-title" id="section-balance-type">バランスタイプ</h2>
+          <div class="type-card" id="type-card">
+            <div class="type-badge" id="type-badge">Type S</div>
+            <h3 class="type-name" id="type-name">理想型</h3>
+            <p class="type-description" id="type-description"></p>
+          </div>
+
+          <div class="type-matrix">
+            <div class="matrix-axis-y" id="matrix-skills-high">Brain Skills 高い</div>
+            <div class="matrix-grid">
+              <div class="matrix-cell" id="matrix-B">
+                <span class="matrix-type">Type B</span>
+                <span class="matrix-label" id="matrix-label-B">スキル偏重</span>
+              </div>
+              <div class="matrix-cell" id="matrix-S">
+                <span class="matrix-type">Type S</span>
+                <span class="matrix-label" id="matrix-label-S">理想型</span>
+              </div>
+              <div class="matrix-cell" id="matrix-D">
+                <span class="matrix-type">Type D</span>
+                <span class="matrix-label" id="matrix-label-D">要改善</span>
+              </div>
+              <div class="matrix-cell" id="matrix-A">
+                <span class="matrix-type">Type A</span>
+                <span class="matrix-label" id="matrix-label-A">土台充実</span>
+              </div>
+            </div>
+            <div class="matrix-axis-y-bottom" id="matrix-skills-low">Brain Skills 低い</div>
+            <div class="matrix-axis-x">
+              <span id="matrix-health-low">Brain Health 低い</span>
+              <span id="matrix-health-high">Brain Health 高い</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== GROUP 2: Detailed Analysis ===== -->
+        <div class="results-group" data-mode="capital">
+          <div class="results-group-header">
+            <span class="results-group-number">02</span>
+            <span class="results-group-label" id="group-label-detail">詳細分析</span>
+          </div>
+        </div>
+
+        <!-- Radar Chart -->
+        <section class="results-section" data-mode="capital">
+          <h2 class="section-title" id="section-category-scores">カテゴリ別スコア</h2>
+          <div class="radar-container">
+            <svg id="radar-chart" class="radar-chart" viewBox="0 0 400 400"></svg>
+          </div>
+        </section>
+
+        <!-- Category Breakdown -->
+        <section class="results-section" data-mode="capital">
+          <h2 class="section-title" id="section-health-breakdown">Brain Health — カテゴリ別</h2>
+          <div id="health-breakdown" class="category-breakdown"></div>
+        </section>
+
+        <section class="results-section" data-mode="capital">
+          <h2 class="section-title" id="section-skills-breakdown">Brain Skills — カテゴリ別</h2>
+          <div id="skills-breakdown" class="category-breakdown"></div>
+        </section>
+
+        <!-- Score Interpretation -->
+        <section class="results-section" data-mode="capital">
+          <h2 class="section-title" id="section-score-guide">スコア解釈ガイド</h2>
+          <div class="interpretation-table">
+            <div class="interp-row" id="interp-S">
+              <div class="interp-badge">S</div>
+              <div class="interp-info">
+                <span class="interp-range">121〜150</span>
+                <span class="interp-level">Elite</span>
+                <p class="interp-desc" id="interp-desc-S">脳の資産が十分に蓄積されている。維持とさらなる成長を</p>
+              </div>
+            </div>
+            <div class="interp-row" id="interp-A">
+              <div class="interp-badge">A</div>
+              <div class="interp-info">
+                <span class="interp-range">91〜120</span>
+                <span class="interp-level">Strong</span>
+                <p class="interp-desc" id="interp-desc-A">良好な状態。弱い領域を特定し、戦略的に強化すれば大幅に伸びる</p>
+              </div>
+            </div>
+            <div class="interp-row" id="interp-B">
+              <div class="interp-badge">B</div>
+              <div class="interp-info">
+                <span class="interp-range">61〜90</span>
+                <span class="interp-level">Developing</span>
+                <p class="interp-desc" id="interp-desc-B">伸びしろが大きい。優先順位をつけて改善に取り組むフェーズ</p>
+              </div>
+            </div>
+            <div class="interp-row" id="interp-C">
+              <div class="interp-badge">C</div>
+              <div class="interp-info">
+                <span class="interp-range">31〜60</span>
+                <span class="interp-level">At Risk</span>
+                <p class="interp-desc" id="interp-desc-C">脳の資本が消耗している可能性。まずBrain Healthの立て直しが最優先</p>
+              </div>
+            </div>
+            <div class="interp-row" id="interp-D">
+              <div class="interp-badge">D</div>
+              <div class="interp-info">
+                <span class="interp-range">〜30</span>
+                <span class="interp-level">Critical</span>
+                <p class="interp-desc" id="interp-desc-D">早急な対策が必要。睡眠・ストレス管理から着手を</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== GROUP 3: Insights & Actions ===== -->
+        <div class="results-group">
+          <div class="results-group-header">
+            <span class="results-group-number">03</span>
+            <span class="results-group-label" id="group-label-insights">あなたへの提案</span>
+          </div>
+        </div>
+
+        <!-- Narrative Feedback -->
+        <section class="results-section" data-mode="capital">
+          <h2 class="section-title" id="section-narrative">あなたの脳の「今」を読み解く</h2>
+          <div id="narrative-feedback" class="narrative-container"></div>
+        </section>
+
+        <!-- Brain Type -->
+        <section class="results-section" data-mode="type">
+          <h2 class="section-title" id="section-brain-type">Brain Type — 脳の使い方タイプ</h2>
+          <div class="bt-type-card">
+            <div class="bt-type-code" id="brain-type-code">----</div>
+            <h3 class="bt-type-name" id="brain-type-name">—</h3>
+            <p class="bt-type-description" id="brain-type-description"></p>
+          </div>
+          <div id="brain-type-axes" class="bt-axes-container"></div>
+        </section>
+
+        <!-- Brain Type Compatibility -->
+        <section class="results-section" data-mode="type">
+          <h2 class="section-title" id="section-compat">タイプ相性 — あなたと好相性のBrain Type</h2>
+          <p class="section-desc" id="section-compat-desc">脳の使い方が異なるパートナーとの組み合わせが、チームのパフォーマンスを最大化する。</p>
+          <div id="brain-type-compat" class="compat-container"></div>
+        </section>
+
+        <!-- Improvement Actions -->
+        <section class="results-section" data-mode="capital">
+          <h2 class="section-title" id="section-improvement">改善アクション</h2>
+          <div id="improvement-actions" class="improvement-actions"></div>
+        </section>
+
+        <!-- AI Prompt Section -->
+        <section class="results-section" data-mode="capital">
+          <h2 class="section-title" id="section-ai-prompt">AIパーソナル分析</h2>
+          <p class="section-desc" id="section-ai-prompt-desc">以下のプロンプトをChatGPT,GeminiまたはClaudeに入力すると、パーソナライズされた改善プランが手に入る。</p>
+          <div class="prompt-box">
+            <pre id="ai-prompt" class="prompt-text"></pre>
+            <button type="button" id="btn-copy-prompt" class="btn-copy">コピー</button>
+          </div>
+        </section>
+
+        <!-- LINE CTA -->
+        <section class="results-section line-cta-section">
+          <div class="line-cta-card">
+            <div class="line-cta-badge">LIMITED</div>
+            <h2 class="line-cta-title" id="line-cta-title">診断結果を活かすための<br>無料サポートを受け取る</h2>
+            <p class="line-cta-desc" id="line-cta-desc">LINE公式アカウントに登録すると、あなたのBrain Typeに合わせたパーソナライズド改善プランと、4週間の実践ガイドを無料でお届けします。</p>
+            <ul class="line-cta-benefits">
+              <li id="line-cta-b1">あなた専用の改善アクションプラン</li>
+              <li id="line-cta-b2">週1回の脳科学Tipsを配信</li>
+              <li id="line-cta-b3">次回診断のリマインド通知</li>
+            </ul>
+            <a href="https://line.me/R/ti/p/@458zzinx" target="_blank" rel="noopener" id="btn-line-cta" class="btn-line-cta">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 5.81 2 10.5c0 4.01 3.44 7.37 8.09 8.28.31.07.74.21.85.49.1.25.06.64.03.89l-.14.82c-.04.24-.19.93.81.51s5.39-3.18 7.35-5.44C21.07 13.67 22 12.15 22 10.5 22 5.81 17.52 2 12 2zm-3.07 11.29H7.08c-.27 0-.48-.22-.48-.48V8.65c0-.27.22-.48.48-.48s.48.22.48.48v3.68h1.37c.27 0 .48.22.48.48s-.22.48-.48.48zm1.63-.48c0 .27-.22.48-.48.48s-.48-.22-.48-.48V8.65c0-.27.22-.48.48-.48s.48.22.48.48v4.16zm4.53 0c0 .2-.12.37-.3.45a.5.5 0 01-.18.03.48.48 0 01-.39-.2l-1.9-2.58v2.3c0 .27-.22.48-.48.48s-.48-.22-.48-.48V8.65c0-.2.12-.37.3-.45a.5.5 0 01.57.17l1.9 2.58V8.65c0-.27.22-.48.48-.48s.48.22.48.48v4.16zm2.83-2.81c.27 0 .48.22.48.48s-.22.48-.48.48H16.1v.93h1.82c.27 0 .48.22.48.48s-.22.48-.48.48H15.6c-.27 0-.48-.22-.48-.48V8.65c0-.27.22-.48.48-.48h2.32c.27 0 .48.22.48.48s-.22.48-.48.48H16.1v.93h1.82z"/></svg>
+              <span id="line-cta-btn-text">LINE友だち追加で受け取る</span>
+            </a>
+            <p class="line-cta-note" id="line-cta-note">※ 無料・いつでもブロック可能</p>
+          </div>
+        </section>
+
+        <!-- Share -->
+        <section class="results-section share-section">
+          <h2 class="section-title" id="section-share">結果をシェアする</h2>
+          <div class="share-buttons">
+            <button type="button" id="btn-share-line" class="btn-share btn-share-line">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 5.81 2 10.5c0 4.01 3.44 7.37 8.09 8.28.31.07.74.21.85.49.1.25.06.64.03.89l-.14.82c-.04.24-.19.93.81.51s5.39-3.18 7.35-5.44C21.07 13.67 22 12.15 22 10.5 22 5.81 17.52 2 12 2zm-3.07 11.29H7.08c-.27 0-.48-.22-.48-.48V8.65c0-.27.22-.48.48-.48s.48.22.48.48v3.68h1.37c.27 0 .48.22.48.48s-.22.48-.48.48zm1.63-.48c0 .27-.22.48-.48.48s-.48-.22-.48-.48V8.65c0-.27.22-.48.48-.48s.48.22.48.48v4.16zm4.53 0c0 .2-.12.37-.3.45a.5.5 0 01-.18.03.48.48 0 01-.39-.2l-1.9-2.58v2.3c0 .27-.22.48-.48.48s-.48-.22-.48-.48V8.65c0-.2.12-.37.3-.45a.5.5 0 01.57.17l1.9 2.58V8.65c0-.27.22-.48.48-.48s.48.22.48.48v4.16zm2.83-2.81c.27 0 .48.22.48.48s-.22.48-.48.48H16.1v.93h1.82c.27 0 .48.22.48.48s-.22.48-.48.48H15.6c-.27 0-.48-.22-.48-.48V8.65c0-.27.22-.48.48-.48h2.32c.27 0 .48.22.48.48s-.22.48-.48.48H16.1v.93h1.82z"/></svg>
+              <span id="btn-share-line-text">LINEでシェア</span>
+            </button>
+            <button type="button" id="btn-share-x" class="btn-share btn-share-x">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+              <span id="btn-share-x-text">Xでシェア</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="results-footer">
+          <p class="footer-brand" id="footer-brand">Brain Capital — 脳が、最大の資産になる時代。</p>
+          <p class="footer-credit">&copy; 2025 UNLOCK. All Rights Reserved.</p>
+        </footer>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // LIFF initialization using config value
+    (function () {
+      var liffId = (typeof LIFF_ID !== 'undefined') ? LIFF_ID : 'LIFF_ID_PLACEHOLDER';
+
+      if (liffId && liffId !== 'LIFF_ID_PLACEHOLDER') {
+        liff.init({ liffId: liffId }).then(function () {
+          console.log('LIFF initialized successfully');
+        }).catch(function (err) {
+          console.warn('LIFF init failed:', err);
+        });
+      } else {
+        console.info('LIFF ID not configured — running in standalone mode');
+      }
+    })();
+  </script>
+  <script src="js/app.js"></script>
+</body>
+</html>
